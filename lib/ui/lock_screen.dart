@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/store.dart';
 import '../services/app_lock.dart';
 import 'theme.dart';
 
@@ -13,7 +14,7 @@ class LockScreen extends StatelessWidget {
     final lock = AppLock.instance;
     return Material(
       child: Container(
-        decoration: const BoxDecoration(gradient: AppTheme.brandGradient),
+        decoration: BoxDecoration(gradient: AppTheme.brandOf(Store.instance.accent)),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -64,7 +65,7 @@ class LockScreen extends StatelessWidget {
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF24308F),
+                      foregroundColor: AppTheme.accentColor(Store.instance.accent),
                       textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                     ),
                     onPressed: lock.busy ? null : lock.unlock,

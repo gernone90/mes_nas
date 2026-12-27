@@ -103,6 +103,42 @@ class Store extends ChangeNotifier {
   Future<void> setCertPin(String host, int port, String fingerprint) =>
       _p.setString('pin_${host.toLowerCase()}:$port', fingerprint);
 
+  // ----- Personnalisation -----
+  /// Couleur principale de l'appli (index dans AppTheme.accents).
+  int get accent => _p.getInt('accent') ?? 0;
+  Future<void> setAccent(int i) async {
+    await _p.setInt('accent', i);
+    notifyListeners();
+  }
+
+  /// Miniatures : 0 = Wi-Fi seulement, 1 = toujours, 2 = jamais de téléchargement.
+  int get thumbMode => _p.getInt('thumbMode') ?? 0;
+  Future<void> setThumbMode(int m) async {
+    await _p.setInt('thumbMode', m);
+    notifyListeners();
+  }
+
+  /// Afficher les fichiers cachés et dossiers système (@eaDir, #recycle…).
+  bool get showHidden => _p.getBool('showHidden') ?? false;
+  Future<void> setShowHidden(bool v) async {
+    await _p.setBool('showHidden', v);
+    notifyListeners();
+  }
+
+  /// Délai avant reverrouillage après passage en arrière-plan (minutes, 0 = immédiat).
+  int get relockMinutes => _p.getInt('relockMinutes') ?? 5;
+  Future<void> setRelockMinutes(int m) async {
+    await _p.setInt('relockMinutes', m);
+    notifyListeners();
+  }
+
+  /// Afficher la rangée « Accès rapide » (favoris) sur l'accueil.
+  bool get showQuickAccess => _p.getBool('quickAccess') ?? true;
+  Future<void> setShowQuickAccess(bool v) async {
+    await _p.setBool('quickAccess', v);
+    notifyListeners();
+  }
+
   // ----- Affichage grille / liste -----
   bool get gridView => _p.getBool('gridView') ?? false;
   Future<void> setGridView(bool v) async {

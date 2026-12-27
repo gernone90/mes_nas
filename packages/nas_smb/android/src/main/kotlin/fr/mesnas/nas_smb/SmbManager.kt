@@ -270,15 +270,28 @@ object SmbManager {
     fun rename(nasId: String, shareName: String, from: String, to: String, replace: Boolean) =
         withShare(nasId, shareName) { s -> renameIn(s, from, to, replace) }
 
+    /** Renomme ou déplace (dans le même partage) un fichier OU un dossier. */
     fun renameIn(s: DiskShare, from: String, to: String, replace: Boolean) {
-        s.openFile(
+        if (p(from).isEmpty()) throw SmbError("UNSUPPORTED", "Impossible de renommer la racine")
+        s.open(
             p(from),
-            EnumSet.of(AccessMask.DELETE, AccessMask.GENERIC_READ),
+            EnumSet.of(AccessMask.DELETE, AccessMask.FILE_READ_ATTRIBUTES),
             null,
             SMB2ShareAccess.ALL,
             SMB2CreateDisposition.FILE_OPEN,
             null
-        ).use { f -> f.rename(p(to), replace) }
+        ).use { e -> e.rename(p(to), replace) }
+    }
+
+    /**
+     * Suppression demandée explicitement par l'utilisateur (après confirmation).
+     * Sur Synology/QNAP, l'élément part dans la corbeille réseau si elle est activée.
+     */
+    fun delete(nasId: String, shareName: String, path: String, isDir: Boolean) {
+        if (p(path).isEmpty()) throw SmbError("UNSUPPORTED", "Impossible de supprimer la racine")
+        withShare(nasId, shareName) { s ->
+            if (isDir) s.rmdir(p(path), true) else s.rm(p(path))
+        }
     }
 
     /** Ne supprime QUE nos fichiers temporaires d'envoi. */

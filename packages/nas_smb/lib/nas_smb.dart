@@ -203,8 +203,17 @@ class NasSmb {
         'replace': replace,
       });
 
+  /// Supprime un fichier ou un dossier (et son contenu). À n'appeler qu'après
+  /// confirmation explicite de l'utilisateur. Sur Synology/QNAP, l'élément va
+  /// dans la corbeille réseau du dossier partagé si elle est activée.
+  Future<void> delete(String nasId, String share, String path, {required bool isDir}) =>
+      _call('delete', {'nasId': nasId, 'share': share, 'path': path, 'isDir': isDir});
+
+  /// Ouvre une adresse https dans le navigateur.
+  Future<bool> openUrl(String url) async => (await _call<bool>('openUrl', {'url': url})) ?? false;
+
   /// Supprime uniquement un fichier temporaire d'envoi (*.mesnas-part).
-  /// Le natif refuse tout autre nom : l'appli ne supprime jamais vos fichiers.
+  /// Le natif refuse tout autre nom.
   Future<void> removeTempFile(String nasId, String share, String path) =>
       _call('removeTempFile', {'nasId': nasId, 'share': share, 'path': path});
 

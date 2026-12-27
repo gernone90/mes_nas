@@ -4,8 +4,33 @@ import 'package:material_ui/material_ui.dart';
 class AppTheme {
   static const seed = Color(0xFF4F5BD5);
 
-  static ThemeData build(Brightness b) {
-    final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: b);
+  /// Couleurs proposées dans les réglages (nom, couleur).
+  static const accents = <(String, Color)>[
+    ('Indigo', Color(0xFF4F5BD5)),
+    ('Océan', Color(0xFF0E8BD8)),
+    ('Émeraude', Color(0xFF10A36F)),
+    ('Corail', Color(0xFFE8615A)),
+    ('Violet', Color(0xFF8E4EC6)),
+    ('Ambre', Color(0xFFE09B12)),
+  ];
+
+  static Color accentColor(int i) => accents[i.clamp(0, accents.length - 1)].$2;
+
+  /// Dégradé de l'en-tête, dérivé de la couleur choisie.
+  static LinearGradient brandOf(int accent) {
+    final h = HSLColor.fromColor(accentColor(accent));
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        h.withLightness((h.lightness + 0.08).clamp(0, 1)).toColor(),
+        h.withLightness((h.lightness - 0.22).clamp(0, 1)).toColor(),
+      ],
+    );
+  }
+
+  static ThemeData build(Brightness b, {int accent = 0}) {
+    final scheme = ColorScheme.fromSeed(seedColor: accentColor(accent), brightness: b);
     final dark = b == Brightness.dark;
     final base = ThemeData(colorScheme: scheme, useMaterial3: true, brightness: b);
     return base.copyWith(

@@ -135,6 +135,16 @@ class NasSmbPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAwa
                 }
                 result.success(null)
             }
+            "openUrl" -> {
+                val url = call.argument<String>("url") ?: ""
+                if (!url.startsWith("https://")) { result.success(false); return }
+                try {
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                    result.success(true)
+                } catch (_: Exception) { result.success(false) }
+            }
             "openTailscale" -> {
                 val launch = context.packageManager.getLaunchIntentForPackage("com.tailscale.ipn")
                 if (launch != null) {
@@ -232,6 +242,10 @@ class NasSmbPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAwa
                     ); ok(r, null)
                 }
                 "removeTempFile" -> { SmbManager.removeTempFile(nasId!!, share!!, path!!); ok(r, null) }
+                "delete" -> {
+                    SmbManager.delete(nasId!!, share!!, path!!, call.argument<Boolean>("isDir") ?: false)
+                    ok(r, null)
+                }
 
                 "enqueueUpload" -> {
                     val id = call.argument<String>("id")!!

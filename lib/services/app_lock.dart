@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:local_auth/local_auth.dart';
 
+import '../core/store.dart';
+
 /// Verrouillage à l'ouverture : empreinte (Android) / Face ID (iPhone),
 /// avec le code du téléphone en secours (biometricOnly: false).
 class AppLock extends ChangeNotifier {
@@ -14,8 +16,8 @@ class AppLock extends ChangeNotifier {
   bool _busy = false;
   DateTime? _backgroundSince;
 
-  /// Re-verrouille si l'appli est restée plus de 5 min en arrière-plan.
-  static const relockAfter = Duration(minutes: 5);
+  /// Délai de reverrouillage choisi dans les réglages (5 min par défaut).
+  static Duration get relockAfter => Duration(minutes: Store.instance.relockMinutes);
 
   bool get busy => _busy;
 
@@ -56,7 +58,7 @@ class AppLock extends ChangeNotifier {
     final since = _backgroundSince;
     _backgroundSince = null;
     if (since != null && !locked && !noDeviceLock &&
-        DateTime.now().difference(since) > relockAfter) {
+        DateTime.now().difference(since) >= relockAfter) {
       locked = true;
       notifyListeners();
     }

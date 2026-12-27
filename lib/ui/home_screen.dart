@@ -83,7 +83,7 @@ class HomeScreen extends StatelessWidget {
                     _NasCard(def: n, state: status.stateOf(n.id)),
                     const SizedBox(height: 14),
                   ],
-                  if (favs.isNotEmpty) ...[
+                  if (favs.isNotEmpty && Store.instance.showQuickAccess) ...[
                     const SectionTitle('Accès rapide'),
                     SizedBox(
                       height: 108,
@@ -113,9 +113,9 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        gradient: AppTheme.brandGradient,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+      decoration: BoxDecoration(
+        gradient: AppTheme.brandOf(Store.instance.accent),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
       ),
       margin: const EdgeInsets.only(bottom: 8),
       child: SafeArea(

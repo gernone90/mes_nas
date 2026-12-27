@@ -6,6 +6,7 @@ import '../core/format.dart';
 import '../core/store.dart';
 import '../services/transfers.dart';
 import 'browser_screen.dart';
+import 'file_ops.dart';
 import 'transfers_screen.dart';
 import 'viewers.dart';
 
@@ -134,8 +135,20 @@ Future<void> showEntryActions(
   required String share,
   required String dir,
   required SmbEntry entry,
+  VoidCallback? onChanged,
 }) {
   final path = joinPath(dir, entry.name);
+  Widget op(IconData icon, String label, Future<bool> Function() run, {bool danger = false}) {
+    final color = danger ? Theme.of(context).colorScheme.error : null;
+    return ListTile(
+      leading: Icon(icon, color: color),
+      title: Text(label, style: TextStyle(color: color)),
+      onTap: () async {
+        Navigator.pop(context);
+        if (await run()) onChanged?.call();
+      },
+    );
+  }
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -168,6 +181,13 @@ Future<void> showEntryActions(
             size: entry.size,
             onDone: () => Navigator.pop(ctx),
           ),
+          op(Icons.drive_file_rename_outline_rounded, 'Renommer',
+              () => renameEntry(context, nasId: nasId, share: share, dir: dir, entry: entry)),
+          op(Icons.drive_file_move_rounded, 'Déplacer',
+              () => moveEntry(context, nasId: nasId, share: share, dir: dir, entry: entry)),
+          op(Icons.delete_outline_rounded, 'Supprimer',
+              () => deleteEntry(context, nasId: nasId, share: share, dir: dir, entry: entry),
+              danger: true),
         ],
       ),
     ),

@@ -71,8 +71,8 @@ class _MesNasAppState extends State<MesNasApp> with WidgetsBindingObserver {
       builder: (context, _) => MaterialApp(
         title: 'Mes NAS',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.build(Brightness.light),
-        darkTheme: AppTheme.build(Brightness.dark),
+        theme: AppTheme.build(Brightness.light, accent: Store.instance.accent),
+        darkTheme: AppTheme.build(Brightness.dark, accent: Store.instance.accent),
         themeMode: Store.instance.themeMode,
         locale: const Locale('fr'),
         supportedLocales: const [Locale('fr')],

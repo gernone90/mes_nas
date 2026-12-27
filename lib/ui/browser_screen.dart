@@ -104,7 +104,10 @@ class _BrowserScreenState extends State<BrowserScreen> {
         _error = all.isEmpty ? enumError : null;
       } else {
         final l = await NasSmb.instance.list(widget.nasId, widget.share!, widget.path);
-        _entries = l.where((e) => !isHiddenName(e.name)).toList();
+        _entries = l
+            .where((e) => !e.name.endsWith('.mesnas-part') &&
+                (Store.instance.showHidden || !isHiddenName(e.name)))
+            .toList();
         _error = null;
       }
     } catch (e) {
@@ -482,14 +485,14 @@ class _BrowserScreenState extends State<BrowserScreen> {
           onLongPress: widget.pickMode
               ? null
               : () => showEntryActions(context,
-                  nasId: widget.nasId, share: widget.share!, dir: widget.path, entry: e),
+                  nasId: widget.nasId, share: widget.share!, dir: widget.path, entry: e, onChanged: () => _load(quiet: true)),
           trailing: widget.pickMode
               ? null
               : IconButton(
                   tooltip: 'Actions',
                   icon: const Icon(Icons.more_vert_rounded),
                   onPressed: () => showEntryActions(context,
-                      nasId: widget.nasId, share: widget.share!, dir: widget.path, entry: e),
+                      nasId: widget.nasId, share: widget.share!, dir: widget.path, entry: e, onChanged: () => _load(quiet: true)),
                 ),
         );
       },
@@ -583,7 +586,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
           child: InkWell(
             onTap: () => _onTapEntry(e, items),
             onLongPress: () => showEntryActions(context,
-                nasId: widget.nasId, share: widget.share!, dir: widget.path, entry: e),
+                nasId: widget.nasId, share: widget.share!, dir: widget.path, entry: e, onChanged: () => _load(quiet: true)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

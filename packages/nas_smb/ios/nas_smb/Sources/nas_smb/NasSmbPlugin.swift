@@ -263,6 +263,13 @@ public class NasSmbPlugin: NSObject, FlutterPlugin {
                 result(false)
             }
             return
+        case "openUrl":
+            guard let s = a["url"] as? String, s.hasPrefix("https://"), let url = URL(string: s) else {
+                result(false)
+                return
+            }
+            UIApplication.shared.open(url, options: [:]) { ok in result(ok) }
+            return
         case "openAdmin":
             guard let s = a["url"] as? String, let url = URL(string: s) else {
                 result(FlutterError(code: "UNSUPPORTED", message: "Adresse invalide", details: nil))
@@ -443,6 +450,21 @@ public class NasSmbPlugin: NSObject, FlutterPlugin {
                     try await m.removeFile(atPath: smbPath(to))
                 }
                 try await m.moveItem(atPath: smbPath(from), toPath: smbPath(to))
+            }
+            return nil
+
+        case "delete":
+            // Suppression demandée explicitement par l'utilisateur (après confirmation).
+            guard smbPath(path) != "/" else {
+                throw SmbFailure("UNSUPPORTED", "Impossible de supprimer la racine")
+            }
+            let isDir = a["isDir"] as? Bool ?? false
+            try await withShare(nasId, share) { m in
+                if isDir {
+                    try await m.removeDirectory(atPath: smbPath(path), recursive: true)
+                } else {
+                    try await m.removeFile(atPath: smbPath(path))
+                }
             }
             return nil
 

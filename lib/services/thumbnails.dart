@@ -8,6 +8,7 @@ import 'package:nas_smb/nas_smb.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../core/format.dart';
+import '../core/store.dart';
 import 'preview_cache.dart';
 
 /// Miniatures pour l'affichage en grille.
@@ -129,7 +130,9 @@ class Thumbnails {
   Future<File?> _fallback(String nasId, String share, String dir, SmbEntry e, File out,
       bool Function()? isCancelled) async {
     if (!isImage(e.name) || e.size <= 0 || e.size > _maxFallbackSize) return null;
-    if (await _onMobileOnly()) return null;
+    final mode = Store.instance.thumbMode; // 0 Wi-Fi, 1 toujours, 2 jamais
+    if (mode == 2) return null;
+    if (mode == 0 && await _onMobileOnly()) return null;
     final f = await PreviewCache.fetch(
       nasId: nasId,
       share: share,
