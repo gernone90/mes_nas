@@ -1,0 +1,58 @@
+# Compile l'appli iOS sur un Mac de GitHub et produit un IPA NON signé.
+# Sideloadly (sous Windows) le signe ensuite avec votre identifiant Apple gratuit.
+name: IPA iOS (non signé)
+
+on:
+  workflow_dispatch: # bouton "Run workflow" dans l'onglet Actions
+    inputs:
+      runner:
+        description: "Type de Mac (si macos-latest est saturé, essayer macos-15-intel)"
+        default: macos-latest
+        type: choice
+        options: [macos-latest, macos-15, macos-26, macos-15-intel]
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'store/**']
+
+jobs:
+  build-ios:
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Versions
+        run: |
+          flutter --version
+          xcodebuild -version
+
+      - name: Activer Swift Package Manager (AMSMB2 est un paquet Swift)
+        run: flutter config --enable-swift-package-manager
+
+      - name: Dépendances
+        run: flutter pub get
+
+      - name: Analyse Dart
+        run: flutter analyze --no-fatal-infos
+
+      - name: Compilation iOS sans signature
+        run: flutter build ios --release --no-codesign
+
+      - name: Fabrication de l'IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa
+          zip -qry MesNAS-unsigned.ipa Payload
+          ls -lh MesNAS-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MesNAS-ipa
+          path: build/ipa/MesNAS-unsigned.ipa
+          retention-days: 30

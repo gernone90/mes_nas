@@ -1,0 +1,24 @@
+name: nas_smb
+description: "Accès SMB 2/3 natif (smbj sur Android, AMSMB2 sur iOS) derrière une interface Dart commune."
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.4
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: fr.mesnas.nas_smb
+        pluginClass: NasSmbPlugin
+      ios:
+        pluginClass: NasSmbPlugin

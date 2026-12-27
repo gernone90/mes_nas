@@ -1,0 +1,27 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Android 11+ : nécessaire pour savoir si l'appli Tailscale est installée. -->
+    <queries>
+        <package android:name="com.tailscale.ipn" />
+    </queries>
+
+    <application>
+        <!-- Interface d'administration du NAS (DSM / QTS). -->
+        <activity
+            android:name="fr.mesnas.nas_smb.AdminWebActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode" />
+    </application>
+
+    <!--
+      Pas de service de premier plan : les envois passent par WorkManager
+      (tâches de fond reprises automatiquement), ce qui évite la déclaration
+      "foreground service" exigée par Google Play.
+    -->
+</manifest>
