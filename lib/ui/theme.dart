@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/store.dart';
+
 /// Identité visuelle de Mes NAS : Material 3, coins généreux, dégradés par NAS.
 class AppTheme {
   static const seed = Color(0xFF4F5BD5);
@@ -108,25 +110,24 @@ class AppTheme {
     );
   }
 
-  /// Dégradé propre à chaque NAS.
-  static LinearGradient nasGradient(String nasId) => switch (nasId) {
-        'synology' => const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF2F6BFF), Color(0xFF22C1C3)],
-          ),
-        _ => const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF7B3FE4), Color(0xFF4F5BD5)],
-          ),
-      };
+  /// Dégradés proposés pour les cartes des NAS.
+  static const nasGradients = <List<Color>>[
+    [Color(0xFF2F6BFF), Color(0xFF22C1C3)], // bleu → turquoise
+    [Color(0xFF7B3FE4), Color(0xFF4F5BD5)], // violet → indigo
+    [Color(0xFF11998E), Color(0xFF38D39F)], // vert
+    [Color(0xFFF7743B), Color(0xFFF2416B)], // orange → rose
+    [Color(0xFFDA44BB), Color(0xFF8921C2)], // magenta → violet
+    [Color(0xFF485563), Color(0xFF29323C)], // ardoise
+  ];
 
-  static const brandGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFF4A6CDE), Color(0xFF24308F)],
-  );
+  static LinearGradient gradientAt(int i) => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: nasGradients[i.clamp(0, nasGradients.length - 1)],
+      );
+
+  /// Dégradé de la carte d'un NAS (couleur choisie dans ses réglages).
+  static LinearGradient nasGradient(String nasId) => gradientAt(nasDef(nasId).colorIndex);
 
   /// Couleur associée à un type de fichier (tuiles d'icônes).
   static Color typeColor(String kind) => switch (kind) {

@@ -121,7 +121,11 @@ abstract class AdminClient {
   static AdminClient forNas(String nasId) {
     final u = Uri.parse(Store.instance.adminUrl(nasId));
     final base = Uri(scheme: u.scheme, host: u.host, port: u.hasPort ? u.port : null);
-    return nasId == 'synology' ? SynologyAdmin(base) : QnapAdmin(base);
+    return switch (nasDef(nasId).brand) {
+      NasBrand.synology => SynologyAdmin(base),
+      NasBrand.qnap => QnapAdmin(base),
+      NasBrand.other => throw AdminError('Tableau de bord disponible uniquement pour Synology et QNAP.'),
+    };
   }
 
   /// Renvoie éventuellement un jeton d'appareil (Synology) à mémoriser pour

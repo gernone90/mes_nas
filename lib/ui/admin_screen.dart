@@ -36,7 +36,7 @@ class _AdminScreenState extends State<AdminScreen> {
   Timer? _timer;
 
   NasDef get _def => nasDef(widget.nasId);
-  String get _adminName => widget.nasId == 'synology' ? 'DSM' : 'QTS';
+  String get _adminName => _def.adminName;
 
   @override
   void initState() {

@@ -9,6 +9,7 @@ import '../services/app_cache.dart';
 import '../services/nas_status.dart';
 import '../services/updates.dart';
 import 'admin_screen.dart';
+import 'home_screen.dart' show openNasAdmin;
 import 'common.dart';
 import 'nas_settings_screen.dart';
 import 'theme.dart';
@@ -126,7 +127,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
             children: [
               // ------------------------------------------------ NAS
-              const SectionTitle('Mes NAS'),
+              SectionTitle('Mes NAS',
+                  trailing: nasDefs.length > 1
+                      ? TextButton.icon(
+                          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => const ReorderNasScreen())),
+                          icon: const Icon(Icons.swap_vert_rounded, size: 18),
+                          label: const Text('Réorganiser'),
+                        )
+                      : null),
               for (final n in nasDefs) ...[
                 Card(
                   clipBehavior: Clip.antiAlias,
@@ -143,12 +152,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         child: Icon(n.icon, color: Colors.white),
                       ),
                       title: Text(n.label, style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text(store.isConfigured(n.id) ? store.host(n.id)! : 'Non configuré'),
+                      subtitle: Text('${n.brandLabel} · '
+                          '${store.isConfigured(n.id) ? store.host(n.id)! : 'non configuré'}'),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                           builder: (_) => NasSettingsScreen(nasId: n.id))),
                     ),
-                    if (store.isConfigured(n.id))
+                    if (store.isConfigured(n.id) &&
+                        (n.brand != NasBrand.other || store.adminUrl(n.id).isNotEmpty))
                       ListTile(
                         contentPadding: const EdgeInsets.fromLTRB(16, 0, 8, 6),
                         leading: const SizedBox(
@@ -157,13 +168,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subtitle: Text(store.adminUrl(n.id),
                             maxLines: 1, overflow: TextOverflow.ellipsis),
                         trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                            builder: (_) => AdminScreen(nasId: n.id))),
+                        onTap: () => n.brand == NasBrand.other
+                            ? openNasAdmin(context, n.id)
+                            : Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => AdminScreen(nasId: n.id))),
                       ),
                   ]),
                 ),
                 const SizedBox(height: 12),
               ],
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const NasSettingsScreen(nasId: null))),
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Ajouter un NAS'),
+              ),
 
               // ------------------------------------------------ Apparence
               const SectionTitle('Apparence'),
@@ -374,6 +393,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ]),
               ),
             ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Changer l'ordre des NAS (glisser-déposer).
+class ReorderNasScreen extends StatelessWidget {
+  const ReorderNasScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Ordre des NAS')),
+      body: ListenableBuilder(
+        listenable: Store.instance,
+        builder: (context, _) {
+          final l = nasDefs;
+          return ReorderableListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: l.length,
+            onReorderItem: (a, b) => Store.instance.reorderNas(a, b),
+            itemBuilder: (context, i) {
+              final n = l[i];
+              return Card(
+                key: ValueKey(n.id),
+                margin: const EdgeInsets.only(bottom: 10),
+                child: ListTile(
+                  leading: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      gradient: AppTheme.nasGradient(n.id),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(n.icon, color: Colors.white),
+                  ),
+                  title: Text(n.label, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text(n.brandLabel),
+                  trailing: ReorderableDragStartListener(
+                    index: i,
+                    child: const Icon(Icons.drag_handle_rounded),
+                  ),
+                ),
+              );
+            },
           );
         },
       ),

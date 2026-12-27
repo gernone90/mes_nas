@@ -73,7 +73,9 @@ class Thumbnails {
     await _acquire();
     try {
       if (isCancelled?.call() ?? false) return null;
-      var f = await _synologyThumb(nasId, share, dir, entry, cached);
+      var f = nasDef(nasId).brand == NasBrand.synology
+          ? await _synologyThumb(nasId, share, dir, entry, cached)
+          : null;
       f ??= await _fallback(nasId, share, dir, entry, cached, isCancelled);
       // On ne mémorise "pas de miniature" que si ce n'est pas lié au réseau mobile.
       if (f != null || !(await _onMobileOnly())) _mem[key] = f;

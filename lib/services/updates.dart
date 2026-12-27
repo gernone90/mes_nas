@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Version de l'appli : à garder identique à « version: » dans pubspec.yaml.
-const appVersion = '1.3.0';
+const appVersion = '1.4.0';
 
 const _repo = 'gernone90/mes_nas';
 

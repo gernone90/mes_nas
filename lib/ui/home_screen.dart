@@ -24,7 +24,7 @@ Future<void> openNasAdmin(BuildContext context, String nasId) async {
     await NasSmb.instance.openAdmin(
       url: url,
       allowedHost: host,
-      title: nasId == 'synology' ? 'DSM · Synology' : 'QTS · QNAP',
+      title: '${nasDef(nasId).adminName} · ${nasDef(nasId).label}',
     );
   } catch (e) {
     if (context.mounted) {
@@ -83,6 +83,7 @@ class HomeScreen extends StatelessWidget {
                     _NasCard(def: n, state: status.stateOf(n.id)),
                     const SizedBox(height: 14),
                   ],
+                  const _AddNasCard(),
                   if (favs.isNotEmpty && Store.instance.showQuickAccess) ...[
                     const SectionTitle('Accès rapide'),
                     SizedBox(
@@ -269,6 +270,8 @@ class _NasCard extends StatelessWidget {
                                     label: const Text('Fichiers'),
                                   ),
                                 ),
+                                if (def.brand != NasBrand.other ||
+                                    Store.instance.adminUrl(def.id).isNotEmpty) ...[
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: OutlinedButton.icon(
@@ -276,12 +279,17 @@ class _NasCard extends StatelessWidget {
                                       foregroundColor: Colors.white,
                                       side: const BorderSide(color: Colors.white70),
                                     ),
-                                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                                        builder: (_) => AdminScreen(nasId: def.id))),
+                                    // Synology / QNAP : tableau de bord mobile ;
+                                    // autre marque : interface web directement.
+                                    onPressed: () => def.brand == NasBrand.other
+                                        ? openNasAdmin(context, def.id)
+                                        : Navigator.of(context).push(MaterialPageRoute<void>(
+                                            builder: (_) => AdminScreen(nasId: def.id))),
                                     icon: const Icon(Icons.admin_panel_settings_rounded),
                                     label: const Text('Admin'),
                                   ),
                                 ),
+                                ],
                               ]
                             : [
                                 FilledButton.icon(
@@ -301,6 +309,37 @@ class _NasCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Carte « Ajouter un NAS » (bordure pointillée façon emplacement libre).
+class _AddNasCard extends StatelessWidget {
+  const _AddNasCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(28),
+        onTap: () => Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const NasSettingsScreen(nasId: null))),
+        child: Container(
+          height: 84,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: cs.outlineVariant, width: 2),
+          ),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.add_circle_outline_rounded, color: cs.primary),
+            const SizedBox(width: 10),
+            Text('Ajouter un NAS',
+                style: TextStyle(color: cs.primary, fontWeight: FontWeight.w700, fontSize: 16)),
+          ]),
         ),
       ),
     );
