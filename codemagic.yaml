@@ -1,0 +1,27 @@
+# Compilation iOS sur Codemagic (Mac gratuit, 500 min/mois) : solution de
+# secours quand les Mac de GitHub Actions ne sont pas disponibles.
+# Produit un IPA NON signé, à installer avec Sideloadly.
+workflows:
+  ios-non-signe:
+    name: IPA iOS (non signé)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Dépendances
+        script: |
+          flutter config --enable-swift-package-manager
+          flutter pub get
+      - name: Analyse
+        script: flutter analyze --no-fatal-infos
+      - name: Compilation iOS
+        script: flutter build ios --release --no-codesign
+      - name: Création de l'IPA
+        script: |
+          rm -rf Payload && mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr MesNAS-unsigned.ipa Payload
+    artifacts:
+      - MesNAS-unsigned.ipa
